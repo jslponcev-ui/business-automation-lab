@@ -11,3 +11,19 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -v
+  n8n-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run real n8n integration against local API
+        run: bash demo.sh
+      - name: Record runtime version
+        if: success()
+        run: docker compose run --rm n8n --version
+      - name: Collect service logs
+        if: always()
+        run: docker compose logs intake
+      - name: Clean disposable containers
+        if: always()
+        run: docker compose down -v
