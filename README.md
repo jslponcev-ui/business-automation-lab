@@ -39,7 +39,7 @@ Alternatively, run `bash demo.sh` in a fresh demo environment. It also asserts t
 - `python -m unittest discover -v`: workflow and HTTP API tests.
 - [n8n-intake.json](n8n-intake.json): API-backed workflow with retry and summary.
 - [n8n-demo.json](n8n-demo.json): small, independent in-memory exercise.
-- [GitHub Actions](https://github.com/jslponcev-ui/business-automation-lab/actions): actual execution status for Python and Docker/n8n. A configured job is not evidence of a successful run until CI confirms it.
+- [GitHub Actions](https://github.com/jslponcev-ui/business-automation-lab/actions): actual execution status for Python and Docker/n8n. A configured job is not evidence of a successful run until CI confirms it. [Verified n8n integration run](https://github.com/jslponcev-ui/business-automation-lab/actions/runs/47734288355): both the Python regression suite and Docker/n8n job passed.
 
 ## Español
 
