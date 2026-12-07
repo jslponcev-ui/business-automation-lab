@@ -1,0 +1,81 @@
+{
+  "id": "BusinessIntake01",
+  "name": "Business intake - persistent routing",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://intake:8080/intake",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "[{\"id\":\"DEMO-01\",\"email\":\"sales@example.com\",\"category\":\"sales\"},{\"id\":\"DEMO-02\",\"email\":\"support@example.com\",\"category\":\"support\"},{\"id\":\"DEMO-01\",\"email\":\"sales@example.com\",\"category\":\"sales\"},{\"id\":\"DEMO-03\",\"email\":\"invalid\",\"category\":\"billing\"}]",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Submit intake batch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $input.first().json; if (!Array.isArray(r.accepted) || !Array.isArray(r.duplicate) || !Array.isArray(r.rejected)) throw new Error('Unexpected API response'); if (r.accepted.length + r.duplicate.length !== 3 || r.rejected.length !== 1) throw new Error('Unexpected fixture result'); return [{json:{accepted:r.accepted.length,duplicates:r.duplicate.length,rejected:r.rejected.length,review_queue:r.accepted}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Validate and summarize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Submit intake batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit intake batch": {
+      "main": [
+        [
+          {
+            "node": "Validate and summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
