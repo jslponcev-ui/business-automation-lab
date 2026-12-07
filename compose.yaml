@@ -1,0 +1,32 @@
+services:
+  intake:
+    image: python:3.11-slim
+    working_dir: /lab
+    command: ["python", "api.py"]
+    environment:
+      LAB_HOST: "0.0.0.0"
+      LAB_DB: "/data/intake.sqlite"
+    volumes:
+      - ./:/lab:ro
+      - intake_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-stable}
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n-intake.json:/fixtures/n8n-intake.json:ro
+    depends_on:
+      intake:
+        condition: service_healthy
+volumes:
+  intake_data:
+  n8n_data:
